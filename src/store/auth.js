@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { authApi } from '../api/axios'
+import { authApi, balanceMovementsApi } from '../api/axios'
 import { STORAGE_KEYS } from '../config/constants'
 
 function safeParseJSON(key) {
@@ -51,6 +51,25 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  const monthlyBalance = ref(0)
+  const monthlyBalanceLoaded = ref(false)
+
+  async function fetchMonthlyBalance() {
+    try {
+      const { data } = await balanceMovementsApi.my()
+      const movements = Array.isArray(data) ? data : []
+      const now = new Date()
+      const start = new Date(now.getFullYear(), now.getMonth(), 1)
+      monthlyBalance.value = movements
+        .filter(m => new Date(m.createdAt) >= start)
+        .reduce((sum, m) => sum + (Number(m.amount) || 0), 0)
+      monthlyBalanceLoaded.value = true
+    } catch {
+      monthlyBalance.value = 0
+    }
+    return monthlyBalance.value
+  }
+
   async function login(credentials) {
     loading.value = true
     error.value = null
@@ -62,7 +81,7 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user))
       return { success: true, user: data.user }
     } catch (err) {
-      error.value = err.response?.data?.message || 'Error al iniciar sesion'
+      error.value = err.response?.data?.message || 'Error al iniciar sesión'
       return { success: false, message: error.value }
     } finally {
       loading.value = false
@@ -87,6 +106,16 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function updateProfile(payload) {
+    const { usersApi } = await import('../api/axios')
+    const { data } = await usersApi.updateOwn(payload)
+    const nextUser = { ...(user.value || {}), ...(data || {}) }
+    if (!nextUser.avatarSeed) nextUser.avatarSeed = nextUser.username || ''
+    user.value = nextUser
+    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(nextUser))
+    return nextUser
+  }
+
   function logout() {
     token.value = null
     user.value = null
@@ -104,10 +133,14 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     userRole,
     balance,
+    monthlyBalance,
+    monthlyBalanceLoaded,
 
     login,
     register,
     logout,
+    updateProfile,
     updateBalance,
+    fetchMonthlyBalance,
   }
 })

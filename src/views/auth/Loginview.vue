@@ -615,7 +615,35 @@
 
           <!-- Registro -->
           <form v-else @submit.prevent="handleRegister" class="space-y-5">
-            <div class="field">
+                        <div class="field">
+              <label class="field-label">
+                <svg class="field-label-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Personaliza tu avatar</span>
+              </label>
+              <div class="avatar-picker">
+                <div class="avatar-picker-body">
+                  <p class="avatar-picker-label">Texto del avatar</p>
+                  <input v-model="registerForm.avatarSeed" type="text" class="field-input" :placeholder="registerForm.username ? `Por defecto: ${registerForm.username}` : 'Escribe un texto para generar tu avatar'" maxlength="80" autocomplete="off" />
+                  <div class="avatar-picker-actions">
+                    <button type="button" class="avatar-random-btn" @click="randomizeRegisterAvatar">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                      Generar avatar aleatorio
+                    </button>
+                    <p class="avatar-picker-hint">Vista previa en tiempo real. Si lo dejas vacío, se usará tu usuario.</p>
+                  </div>
+                </div>
+                <div class="avatar-picker-preview" aria-label="Vista previa del avatar">
+                  <span class="avatar-preview-caption">Vista previa</span>
+                  <div class="avatar-preview-frame">
+                    <UserAvatar :user="{ username: registerForm.username, avatarSeed: registerForm.avatarSeed }" :size="88" :rounded="999" class="avatar-preview-img" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+<div class="field">
               <label class="field-label">
                 <svg
                   class="field-label-icon"
@@ -691,7 +719,7 @@
                 <input
                   v-model="registerForm.password"
                   :type="showPass ? 'text' : 'password'"
-                  placeholder="Minimo 6 caracteres"
+                  placeholder="Mínimo 6 caracteres"
                   minlength="6"
                   required
                   class="field-input field-input-action"
@@ -917,6 +945,8 @@
 
 <script setup>
 import { ref, reactive, computed } from "vue";
+import UserAvatar from "../../components/ui/UserAvatar.vue";
+import { generateRandomAvatarSeed } from "../../utils/avatar";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "../../store/auth";
 import { useTheme } from "../../composables/useTheme";
@@ -942,7 +972,7 @@ const errorMsg = ref("");
 const tabs = [
   {
     id: "login",
-    label: "Iniciar sesion",
+    label: "Iniciar sesión",
   },
   {
     id: "register",
@@ -959,7 +989,12 @@ const registerForm = reactive({
   username: "",
   password: "",
   phone: "",
+  avatarSeed: "",
 });
+
+function randomizeRegisterAvatar() {
+  registerForm.avatarSeed = generateRandomAvatarSeed(registerForm.username || "user");
+}
 
 async function handleLogin() {
   errorMsg.value = "";
@@ -976,7 +1011,7 @@ async function handleLogin() {
       errorMsg.value = result.message;
     }
   } catch {
-    errorMsg.value = "Error al iniciar sesion";
+    errorMsg.value = "Error al iniciar sesión";
   }
 }
 
@@ -988,6 +1023,7 @@ async function handleRegister() {
       username: registerForm.username,
       password: registerForm.password,
       phone: registerForm.phone,
+      avatarSeed: registerForm.avatarSeed,
     });
 
     if (result.success) {
@@ -2287,6 +2323,34 @@ async function handleRegister() {
   .animate-slide-up {
     animation: none !important;
   }
+}
+
+.avatar-picker {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+.avatar-picker-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.avatar-picker-label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin: 0; }
+.avatar-picker-actions { display: flex; flex-direction: column; gap: 8px; }
+.avatar-random-btn {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-color);
+  background: var(--bg-card); color: var(--text-secondary); font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.avatar-random-btn:hover { border-color: var(--rose-primary); color: var(--rose-primary); }
+.avatar-picker-hint { margin: 0; font-size: 10px; line-height: 1.45; color: var(--text-muted); }
+.avatar-picker-preview { width: 140px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); }
+.avatar-preview-caption { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.avatar-preview-frame { width: 96px; height: 96px; border-radius: 999px; overflow: hidden; display:flex; align-items:center; justify-content:center; background: var(--bg-surface); border: 2px solid var(--border-color); }
+.avatar-preview-img { width: 88px; height: 88px; }
+@media (max-width: 560px) {
+  .avatar-picker { flex-direction: column; }
+  .avatar-picker-preview { width: 100%; flex-direction: row; justify-content: flex-start; }
 }
 </style>
 ```

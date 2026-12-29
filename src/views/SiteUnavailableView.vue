@@ -93,7 +93,7 @@
             Ir al grupo de WhatsApp
           </a>
 
-          <p class="help-line">¿Necesitas informacion o ayuda? Escríbenos al grupo.</p>
+          <p class="help-line">¿Necesitas información o ayuda? Escríbenos al grupo.</p>
         </div>
 
         <p class="text-center text-xs mt-4" style="color: var(--text-muted);">
@@ -137,7 +137,7 @@ const closureMode = computed(() => siteSettingsStore.closureMode)
 const scheduledOpenAt = computed(() => siteSettingsStore.scheduledOpenAt)
 const recurringDays = computed(() => siteSettingsStore.recurringDays)
 
-const whatsappGroupLink = WHATSAPP_GROUP || '#'
+const whatsappGroupLink = WHATSAPP_GROUP || 'https://chat.whatsapp.com/BctfxNKywcPGjtS98ShJgl?s=sw&p=i&ilr=4'
 
 const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 

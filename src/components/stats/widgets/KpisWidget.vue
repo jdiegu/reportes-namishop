@@ -20,7 +20,7 @@ const kpis = computed(() => {
     { label: "Pendientes", value: totals.pending ?? 0, icon: "clock", color: "amber" },
     { label: "Resueltos", value: totals.resolved ?? 0, icon: "check", color: "emerald" },
     {
-      label: "Creditos otorgados",
+      label: "Créditos otorgados",
       value: `$${Number(totals.credits_awarded || 0).toFixed(2)}`,
       icon: "wallet",
       color: "blue",

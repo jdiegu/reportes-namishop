@@ -103,11 +103,11 @@ const WIDGET_TITLES = {
   platforms: "Reportes por plataforma",
   status: "Estado de reportes",
   top: "Top cuentas por saldo",
-  reportsDay: "Reportes por dia",
+  reportsDay: "Reportes por día",
   reportsByHour: "Reportes por hora",
   openPlatforms: "Pendientes por plataforma",
-  resolutionByDay: "Tiempo de resolucion por dia",
-  resolutionPlatforms: "Resolucion por plataforma",
+  resolutionByDay: "Tiempo de resolución por día",
+  resolutionPlatforms: "Resolución por plataforma",
   reportsVsResolved: "Reportes vs resueltos",
 };
 
